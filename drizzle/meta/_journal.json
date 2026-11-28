@@ -5,57 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1778611559743,
-      "tag": "0000_eager_thor",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1778614260475,
-      "tag": "0001_puzzling_gorgon",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1778617593040,
-      "tag": "0002_watery_ikaris",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1778618888967,
-      "tag": "0003_good_sentinel",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1778619559439,
-      "tag": "0004_add_projects_owner_id",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1779221098305,
-      "tag": "0005_lumpy_thunderbolt",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1779229702589,
-      "tag": "0006_lame_brother_voodoo",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1779373635002,
-      "tag": "0007_warm_paper_doll",
+      "when": 1795844861224,
+      "tag": "0000_init",
       "breakpoints": true
     }
   ]
