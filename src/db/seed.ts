@@ -30,7 +30,6 @@ async function main(): Promise<void> {
         {
           first_name: 'Henrique',
           last_name: 'Santos',
-          initials: 'HS',
           color_hex: '#3366CC',
           position: 'Developer',
           email: 'henrique@email.com',
@@ -39,7 +38,6 @@ async function main(): Promise<void> {
         {
           first_name: 'Maria',
           last_name: 'Oliveira',
-          initials: 'MO',
           color_hex: '#EF4444',
           position: 'Designer',
           email: 'maria@email.com',

@@ -45,7 +45,6 @@ export class AuthService {
       .values({
         first_name: dto.first_name,
         last_name: dto.last_name,
-        initials: dto.initials,
         position: dto.position,
         color_hex: dto.color_hex,
         email: dto.email,
