@@ -4,9 +4,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { CreateAuthDto } from './dto/create-auth.dto';
-import { DrizzleService } from 'src/db/drizzle.provider';
-import { user } from 'src/db/schema';
-import { eq } from 'drizzle-orm';
+import { UsersService } from '../users/users.service';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/loginDto.dto';
 import { JwtService } from '@nestjs/jwt';
@@ -24,33 +22,25 @@ type AuthTokens = {
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly drizzle: DrizzleService,
+    private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
   ) {}
 
   async createAccount(dto: CreateAuthDto): Promise<AuthTokens> {
-    const existingUser = await this.drizzle.db.query.user.findFirst({
-      where: eq(user.email, dto.email),
-      columns: { id: true },
-    });
-
-    if (existingUser) {
+    if (await this.usersService.emailExists(dto.email)) {
       throw new ConflictException('E-mail já está em uso');
     }
 
     const password_hash = await bcrypt.hash(dto.password, 10);
 
-    const [createdUser] = await this.drizzle.db
-      .insert(user)
-      .values({
-        first_name: dto.first_name,
-        last_name: dto.last_name,
-        position: dto.position,
-        color_hex: dto.color_hex,
-        email: dto.email,
-        password_hash,
-      })
-      .returning({ id: user.id, email: user.email });
+    const createdUser = await this.usersService.createUser({
+      first_name: dto.first_name,
+      last_name: dto.last_name,
+      position: dto.position,
+      color_hex: dto.color_hex,
+      email: dto.email,
+      password_hash,
+    });
 
     const payload = { sub: createdUser.id, email: createdUser.email };
 
@@ -58,20 +48,13 @@ export class AuthService {
   }
 
   async checkEmail(email: string) {
-    const userEmailExist = await this.drizzle.db.query.user.findFirst({
-      where: eq(user.email, email),
-      columns: { id: true },
-    });
-
-    return { userEmailExist: !!userEmailExist };
+    return { userEmailExist: await this.usersService.emailExists(email) };
   }
 
   async singIn(
     dto: LoginDto,
   ): Promise<{ access_token: string; refresh_token: string }> {
-    const foundedUser = await this.drizzle.db.query.user.findFirst({
-      where: eq(user.email, dto.email),
-    });
+    const foundedUser = await this.usersService.findByEmail(dto.email);
 
     if (!foundedUser) {
       throw new UnauthorizedException('Credenciais inválidas');
@@ -109,16 +92,10 @@ export class AuthService {
         secret: process.env.JWT_REFRESH_SECRET,
       });
 
-      const foundedUser = await this.drizzle.db.query.user.findFirst({
-        where: eq(user.id, payload.sub),
-      });
+      // findById lança NotFound se não existir; o catch abaixo converte em 401.
+      const foundedUser = await this.usersService.findById(payload.sub);
 
-      if (!foundedUser) {
-        throw new UnauthorizedException();
-      }
-
-      const { password_hash, created_at, updated_at, id, ...userDetais } =
-        foundedUser;
+      const { created_at, updated_at, id, ...userDetais } = foundedUser;
 
       const newPayload = { sub: foundedUser.id, ...userDetais };
 
