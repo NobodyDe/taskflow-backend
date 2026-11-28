@@ -23,13 +23,6 @@ export class CreateAuthDto {
   last_name: string;
 
   @IsString()
-  @IsNotEmpty()
-  @MaxLength(2, {
-    message: 'As iniciais não podem ultrapassar 2 caracteres',
-  })
-  initials: string;
-
-  @IsString()
   @IsNotEmpty({ message: 'A posição é obrigatório' })
   @MaxLength(80, {
     message: 'A posição pode ter no máximo 80 caracteres',
