@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
-import { DrizzleService } from 'src/db/drizzle.provider';
-import { projects, projects_members } from 'src/db/schema';
+import { DrizzleService } from '@/db/drizzle.provider';
+import { projects, projects_members } from '@/db/schema';
 
 export type ProjectRecord = typeof projects.$inferSelect;
 export type ProjectChanges = Partial<

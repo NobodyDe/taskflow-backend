@@ -13,8 +13,8 @@ import {
 import { ColumnsService } from './columns.service';
 import { CreateColumnDto } from './dto/create-column.dto';
 import { UpdateColumnDto } from './dto/update-column.dto';
-import { JwtAuthGuard } from 'src/modules/auth/guards/jwt-auth.guard';
-import { ProjectMemberGuard } from 'src/modules/projects/guards/project-member.guard';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { ProjectMemberGuard } from '@/modules/projects/guards/project-member.guard';
 
 @Controller('columns')
 export class ColumnsController {

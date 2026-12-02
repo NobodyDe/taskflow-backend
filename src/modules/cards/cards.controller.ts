@@ -12,8 +12,8 @@ import {
 import { CardsService } from './cards.service';
 import { CreateCardDto } from './dto/create-card.dto';
 import { UpdateCardDto } from './dto/update-card.dto';
-import { JwtAuthGuard } from 'src/modules/auth/guards/jwt-auth.guard';
-import { ProjectMemberGuard } from 'src/modules/projects/guards/project-member.guard';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { ProjectMemberGuard } from '@/modules/projects/guards/project-member.guard';
 
 @Controller('cards')
 export class CardsController {
