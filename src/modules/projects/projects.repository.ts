@@ -33,6 +33,15 @@ export class ProjectsRepository {
     return updated;
   }
 
+  /** Coberto pelo índice único (projects_id, users_id): não toca a tabela. */
+  async findMemberIds(projectId: string): Promise<string[]> {
+    const rows = await this.drizzle.db
+      .select({ userId: projects_members.users_id })
+      .from(projects_members)
+      .where(eq(projects_members.projects_id, projectId));
+    return rows.map((r) => r.userId);
+  }
+
   async isOwner(projectId: string, userId: string): Promise<boolean> {
     const found = await this.drizzle.db.query.projects.findFirst({
       where: and(eq(projects.id, projectId), eq(projects.owner_id, userId)),

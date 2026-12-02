@@ -6,17 +6,29 @@ import {
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { ProjectsRepository } from './projects.repository';
+import { CacheService } from '@/redis/cache.service';
+
+// Projetos mudam pouco; o TTL é só rede de segurança — a invalidação é quem garante dado fresco.
+const USER_PROJECTS_TTL_SECONDS = 10 * 60;
+const userProjectsKey = (userId: string) => `projects:user:${userId}`;
 
 @Injectable()
 export class ProjectsService {
-  constructor(private readonly projectsRepository: ProjectsRepository) {}
+  constructor(
+    private readonly projectsRepository: ProjectsRepository,
+    private readonly cache: CacheService,
+  ) {}
 
   create(createProjectDto: CreateProjectDto) {
     return 'This action adds a new project';
   }
 
   findAllByUser(userId: string) {
-    return this.projectsRepository.findAllByUser(userId);
+    return this.cache.getOrSet(
+      userProjectsKey(userId),
+      USER_PROJECTS_TTL_SECONDS,
+      () => this.projectsRepository.findAllByUser(userId),
+    );
   }
 
   async update(projectId: string, dto: UpdateProjectDto) {
@@ -35,7 +47,14 @@ export class ProjectsService {
       throw new NotFoundException('Projeto não encontrado');
     }
 
+    await this.invalidateMembersCache(projectId);
     return updatedProject;
+  }
+
+  /** O projeto aparece na lista de cada membro, então todas essas listas ficaram velhas. */
+  private async invalidateMembersCache(projectId: string) {
+    const memberIds = await this.projectsRepository.findMemberIds(projectId);
+    await this.cache.invalidate(...memberIds.map(userProjectsKey));
   }
 
   /** O usuário tem acesso se for dono ou membro do projeto. */
