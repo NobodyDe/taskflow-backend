@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
-import { DrizzleService } from 'src/db/drizzle.provider';
-import { user } from 'src/db/schema';
+import { DrizzleService } from '@/db/drizzle.provider';
+import { user } from '@/db/schema';
 
 export type UserRecord = typeof user.$inferSelect;
 export type NewUserRecord = typeof user.$inferInsert;

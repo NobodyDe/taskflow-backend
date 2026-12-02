@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { asc, eq } from 'drizzle-orm';
-import { DrizzleService } from 'src/db/drizzle.provider';
-import { cards } from 'src/db/schema';
+import { DrizzleService } from '@/db/drizzle.provider';
+import { cards } from '@/db/schema';
 
 export type CardRecord = typeof cards.$inferSelect;
 

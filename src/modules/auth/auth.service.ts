@@ -8,6 +8,7 @@ import { UsersService } from '../users/users.service';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/loginDto.dto';
 import { JwtService } from '@nestjs/jwt';
+import { RateLimitService } from '../../rate-limit/rate-limit.service';
 
 type AuthPayload = {
   sub: string;
@@ -24,6 +25,7 @@ export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    private readonly rateLimit: RateLimitService,
   ) {}
 
   async createAccount(dto: CreateAuthDto): Promise<AuthTokens> {
@@ -47,43 +49,56 @@ export class AuthService {
     return this.generateTokens(payload);
   }
 
-  async checkEmail(email: string) {
+  async checkEmail(email: string, ip: string) {
+    // Toda consulta conta: "e-mail não existe" é um resultado legítimo (leva ao cadastro),
+    // então o que limitamos aqui é o volume por IP, contra enumeração de e-mails.
+    await this.rateLimit.assertNotBlocked('checkEmail', ip);
+    await this.rateLimit.registerAttempt('checkEmail', ip);
+
     return { userEmailExist: await this.usersService.emailExists(email) };
   }
 
-  async singIn(
-    dto: LoginDto,
-  ): Promise<{ access_token: string; refresh_token: string }> {
-    const foundedUser = await this.usersService.findByEmail(dto.email);
+  async singIn(dto: LoginDto, ip: string): Promise<AuthTokens> {
+    // e-mail+IP (e não só e-mail): um atacante não consegue bloquear a conta
+    // da vítima, que continua entrando normalmente de outro IP.
+    const userIpKey = `${dto.email.trim().toLowerCase()}:${ip}`;
+
+    await Promise.all([
+      this.rateLimit.assertNotBlocked('login', userIpKey),
+      this.rateLimit.assertNotBlocked('loginIp', ip),
+    ]);
+
+    const foundedUser = await this.findUserByCredentials(dto);
 
     if (!foundedUser) {
+      await Promise.all([
+        this.rateLimit.registerAttempt('login', userIpKey),
+        this.rateLimit.registerAttempt('loginIp', ip),
+      ]);
       throw new UnauthorizedException('Credenciais inválidas');
     }
 
-    const isPasswordValid = await bcrypt.compare(
-      dto.password,
-      foundedUser.password_hash,
-    );
+    await this.rateLimit.reset('login', userIpKey);
 
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('Credenciais inválidas');
-    }
     /* eslint-disable @typescript-eslint/no-unused-vars */
     const { password_hash, created_at, updated_at, id, ...userDetais } =
       foundedUser;
 
     const payload = { sub: foundedUser.id, ...userDetais };
 
-    // const access_token = this.jwtService.sign(payload, {
-    //   expiresIn: '15m',
-    // });
-
-    // const refresh_token = this.jwtService.sign(payload, {
-    //   secret: process.env.JWT_REFRESH_SECRET,
-    //   expiresIn: '7d',
-    // });
-
     return this.generateTokens(payload);
+  }
+
+  /** Retorna o usuário só se e-mail e senha conferem; senão, undefined (sem dizer qual errou). */
+  private async findUserByCredentials(dto: LoginDto) {
+    const user = await this.usersService.findByEmail(dto.email);
+    if (!user) return undefined;
+
+    const isPasswordValid = await bcrypt.compare(
+      dto.password,
+      user.password_hash,
+    );
+    return isPasswordValid ? user : undefined;
   }
 
   async refreshToken(refreshToken: string) {

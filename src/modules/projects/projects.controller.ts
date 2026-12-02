@@ -12,9 +12,9 @@ import {
 } from '@nestjs/common';
 import { ProjectsService } from './projects.service';
 import { CreateProjectDto } from './dto/create-project.dto';
-import { JwtAuthGuard } from 'src/modules/auth/guards/jwt-auth.guard';
-import { CurrentUserDto } from 'src/modules/users/dto/create-user.dto';
-import { CurrentUser } from 'src/modules/auth/decorators/current-user.decorator';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { CurrentUserDto } from '@/modules/users/dto/create-user.dto';
+import { CurrentUser } from '@/modules/auth/decorators/current-user.decorator';
 import { ProjectMemberGuard } from './guards/project-member.guard';
 import { UpdateProjectDto } from './dto/update-project.dto';
 
