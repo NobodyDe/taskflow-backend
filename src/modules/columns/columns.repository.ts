@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { asc, eq } from 'drizzle-orm';
-import { DrizzleService } from 'src/db/drizzle.provider';
-import { columns } from 'src/db/schema';
+import { DrizzleService } from '@/db/drizzle.provider';
+import { columns } from '@/db/schema';
 
 export type ColumnRecord = typeof columns.$inferSelect;
 

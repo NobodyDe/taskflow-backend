@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { DrizzleModule } from './db/drizzle.module';
+import { RedisModule } from './redis/redis.module';
 import { UsersModule } from './modules/users/users.module';
 import { ConfigModule } from '@nestjs/config';
 import { ProjectsModule } from './modules/projects/projects.module';
@@ -12,6 +11,7 @@ import { CardsModule } from './modules/cards/cards.module';
 @Module({
   imports: [
     DrizzleModule,
+    RedisModule,
     UsersModule,
     ConfigModule.forRoot({
       isGlobal: true,
@@ -21,7 +21,5 @@ import { CardsModule } from './modules/cards/cards.module';
     AuthModule,
     CardsModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}

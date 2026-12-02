@@ -10,6 +10,7 @@ import {
   HttpException,
   HttpStatus,
   Req,
+  Ip,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { CreateAuthDto } from './dto/create-auth.dto';
@@ -46,23 +47,20 @@ export class AuthController {
   }
 
   @Post('check-email')
-  async checkEmail(@Body() dto: CheckEmaildto) {
-    try {
-      return this.authService.checkEmail(dto.email);
-    } catch (error: unknown) {
-      return new HttpException(
-        (error as HttpException).message,
-        HttpStatus.NOT_FOUND,
-      );
-    }
+  checkEmail(@Body() dto: CheckEmaildto, @Ip() ip: string) {
+    return this.authService.checkEmail(dto.email, ip);
   }
 
   @Post('login')
   async signIn(
     @Body() dto: LoginDto,
+    @Ip() ip: string,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const { access_token, refresh_token } = await this.authService.singIn(dto);
+    const { access_token, refresh_token } = await this.authService.singIn(
+      dto,
+      ip,
+    );
 
     res
       .cookie('refresh_token', refresh_token, {
