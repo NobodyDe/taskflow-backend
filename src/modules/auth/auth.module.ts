@@ -5,10 +5,12 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { UsersModule } from '../users/users.module';
+import { RateLimitModule } from '../../rate-limit/rate-limit.module';
 
 @Module({
   imports: [
     UsersModule,
+    RateLimitModule,
     PassportModule,
     JwtModule.register({
       global: true,
