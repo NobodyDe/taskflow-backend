@@ -9,6 +9,10 @@ import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/loginDto.dto';
 import { JwtService } from '@nestjs/jwt';
 import { RateLimitService } from '../../rate-limit/rate-limit.service';
+import {
+  ACCESS_TOKEN_TTL_SECONDS,
+  REFRESH_TOKEN_TTL_SECONDS,
+} from './auth.constants';
 
 type AuthPayload = {
   sub: string;
@@ -125,11 +129,11 @@ export class AuthService {
   private generateTokens(payload: AuthPayload): AuthTokens {
     return {
       access_token: this.jwtService.sign(payload, {
-        expiresIn: '15m',
+        expiresIn: ACCESS_TOKEN_TTL_SECONDS,
       }),
       refresh_token: this.jwtService.sign(payload, {
         secret: process.env.JWT_REFRESH_SECRET,
-        expiresIn: '7d',
+        expiresIn: REFRESH_TOKEN_TTL_SECONDS,
       }),
     };
   }
