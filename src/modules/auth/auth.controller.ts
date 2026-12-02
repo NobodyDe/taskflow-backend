@@ -17,6 +17,10 @@ import { CreateAuthDto } from './dto/create-auth.dto';
 import { CheckEmaildto } from './dto/check-email.dto';
 import { LoginDto } from './dto/loginDto.dto';
 import type { Request, Response } from 'express';
+import {
+  ACCESS_TOKEN_TTL_SECONDS,
+  REFRESH_TOKEN_TTL_SECONDS,
+} from './auth.constants';
 
 @Controller('auth')
 export class AuthController {
@@ -36,13 +40,13 @@ export class AuthController {
         secure: false,
         sameSite: 'strict',
         path: '/',
-        maxAge: 7 * 24 * 60 * 60 * 1000,
+        maxAge: REFRESH_TOKEN_TTL_SECONDS * 1000,
       })
       .cookie('access_token', access_token, {
         secure: false,
         sameSite: 'strict',
         path: '/',
-        maxAge: 7 * 24 * 60 * 60 * 1000,
+        maxAge: ACCESS_TOKEN_TTL_SECONDS * 1000,
       });
   }
 
@@ -68,13 +72,13 @@ export class AuthController {
         secure: false,
         sameSite: 'strict',
         path: '/',
-        maxAge: 7 * 24 * 60 * 60 * 1000,
+        maxAge: REFRESH_TOKEN_TTL_SECONDS * 1000,
       })
       .cookie('access_token', access_token, {
         secure: false,
         sameSite: 'strict',
         path: '/',
-        maxAge: 7 * 24 * 60 * 60 * 1000,
+        maxAge: ACCESS_TOKEN_TTL_SECONDS * 1000,
       });
   }
 
@@ -98,13 +102,13 @@ export class AuthController {
         secure: false,
         sameSite: 'strict',
         path: '/',
-        maxAge: 7 * 24 * 60 * 60 * 1000,
+        maxAge: REFRESH_TOKEN_TTL_SECONDS * 1000,
       })
       .cookie('access_token', access_token, {
         secure: false,
         sameSite: 'strict',
         path: '/',
-        maxAge: 7 * 24 * 60 * 60 * 1000,
+        maxAge: ACCESS_TOKEN_TTL_SECONDS * 1000,
       });
   }
 
