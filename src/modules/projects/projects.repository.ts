@@ -1,24 +1,39 @@
 import { Injectable } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, getTableColumns, sql } from 'drizzle-orm';
 import { DrizzleService } from '@/db/drizzle.provider';
-import { projects, projects_members } from '@/db/schema';
+import { cards, columns, projects, projects_members } from '@/db/schema';
 
 export type ProjectRecord = typeof projects.$inferSelect;
 export type ProjectChanges = Partial<
-  Pick<ProjectRecord, 'name' | 'description' | 'color_hex'>
+  Pick<
+    ProjectRecord,
+    'name' | 'description' | 'color_hex' | 'status' | 'due_at'
+  >
 >;
+export type ProjectWithTaskCounts = ProjectRecord & {
+  tasks_total: number;
+  tasks_done: number;
+};
 
 /** Acesso puro às tabelas `projects` e `projects_members`. */
 @Injectable()
 export class ProjectsRepository {
   constructor(private readonly drizzle: DrizzleService) {}
 
-  async findAllByUser(userId: string): Promise<ProjectRecord[]> {
-    const memberships = await this.drizzle.db.query.projects_members.findMany({
-      where: eq(projects_members.users_id, userId),
-      with: { projects: true },
-    });
-    return memberships.map((m) => m.projects);
+  /** Uma única query: os LEFT JOINs mantêm projetos sem colunas/cards (contagem 0). */
+  async findAllByUser(userId: string): Promise<ProjectWithTaskCounts[]> {
+    return this.drizzle.db
+      .select({
+        ...getTableColumns(projects),
+        tasks_total: sql<number>`count(${cards.id})::int`,
+        tasks_done: sql<number>`count(${cards.id}) filter (where ${columns.is_done})::int`,
+      })
+      .from(projects_members)
+      .innerJoin(projects, eq(projects.id, projects_members.projects_id))
+      .leftJoin(columns, eq(columns.projects_id, projects.id))
+      .leftJoin(cards, eq(cards.column_id, columns.id))
+      .where(eq(projects_members.users_id, userId))
+      .groupBy(projects.id);
   }
 
   async update(

@@ -51,8 +51,11 @@ export class ProjectsService {
     return updatedProject;
   }
 
-  /** O projeto aparece na lista de cada membro, então todas essas listas ficaram velhas. */
-  private async invalidateMembersCache(projectId: string) {
+  /**
+   * O projeto aparece na lista de cada membro, então todas essas listas ficaram velhas.
+   * Público porque mudanças em cards/colunas alteram a contagem de tarefas da lista.
+   */
+  async invalidateMembersCache(projectId: string) {
     const memberIds = await this.projectsRepository.findMemberIds(projectId);
     await this.cache.invalidate(...memberIds.map(userProjectsKey));
   }
