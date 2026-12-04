@@ -9,6 +9,7 @@ import {
   index,
   check,
   char,
+  boolean,
 } from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';
 import { cards } from './card';
@@ -24,6 +25,8 @@ export const columns = pgTable(
     name: varchar({ length: 80 }).notNull(),
     color_hex: char({ length: 7 }).notNull(),
     position: integer('position').notNull(),
+    // Temporário: marca a coluna cujos cards contam como concluídos.
+    is_done: boolean('is_done').notNull().default(false),
     create_by: uuid('create_by')
       .references(() => user.id)
       .notNull(),

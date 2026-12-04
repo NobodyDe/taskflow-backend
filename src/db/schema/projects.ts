@@ -6,11 +6,20 @@ import {
   uuid,
   index,
   check,
+  pgEnum,
 } from 'drizzle-orm/pg-core';
 import { user } from './schema';
 import { relations, sql } from 'drizzle-orm';
 import { projects_members } from './project_members';
 import { columns } from './columns';
+
+export const projectStatusEnum = pgEnum('project_status', [
+  'planning',
+  'in_progress',
+  'at_risk',
+  'on_hold',
+  'completed',
+]);
 
 export const projects = pgTable(
   'projects',
@@ -19,6 +28,11 @@ export const projects = pgTable(
     name: varchar({ length: 120 }).notNull(),
     description: varchar({ length: 120 }).notNull(),
     color_hex: char({ length: 7 }).notNull(),
+    status: projectStatusEnum().notNull().default('planning'),
+    // Prazo padrão: 30 dias após a criação, calculado pelo próprio Postgres.
+    due_at: timestamp('due_at', { mode: 'string', withTimezone: true })
+      .notNull()
+      .default(sql`now() + interval '30 days'`),
     // Apagar o dono apaga os projetos dele (e, em cascata, colunas e cards).
     owner_id: uuid('owner_id')
       .references(() => user.id, { onDelete: 'cascade' })
